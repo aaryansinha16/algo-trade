@@ -1,0 +1,1 @@
+This is a minimal static frontend. For the prototype open frontend/index.html in a browser, or serve it with a static server.

@@ -1,0 +1,15 @@
+chromadb
+cryptography
+fastapi
+langchain
+numpy
+openai
+pandas
+pydantic
+python-dotenv
+python-multipart
+reportlab
+requests
+sentence-transformers
+transformers
+uvicorn[standard]

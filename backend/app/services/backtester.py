@@ -1,0 +1,28 @@
+import pandas as pd
+from typing import Dict, Any
+
+class SimpleBacktester:
+    def __init__(self, df: pd.DataFrame, cash: float = 100000):
+        self.df = df.sort_values('timestamp')
+        self.cash = cash
+        self.position = 0
+        self.trades = []
+
+    def run(self, signals: pd.Series) -> Dict[str, Any]:
+        equity = self.cash
+        for ts, signal in signals.items():
+            price = float(self.df.loc[self.df['timestamp'] == ts, 'price'].iloc[0])
+            if signal == 1 and self.position == 0:
+                qty = int(equity // price)
+                if qty <= 0:
+                    continue
+                self.position += qty
+                equity -= qty * price
+                self.trades.append({'timestamp': ts, 'action': 'buy', 'price': price, 'qty': qty})
+            elif signal == -1 and self.position > 0:
+                equity += self.position * price
+                self.trades.append({'timestamp': ts, 'action': 'sell', 'price': price, 'qty': self.position})
+                self.position = 0
+        final_price = float(self.df.iloc[-1]['price'])
+        final_equity = equity + self.position * final_price
+        return {'start_cash': self.cash, 'final_equity': final_equity, 'trades': self.trades}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Retail Algo MVP - Frontend</title>
+  </head>
+  <body>
+    <h2>Retail Algo MVP - Upload Strategy</h2>
+    <form id="uploadForm">
+      <label>Strategy file: <input type="file" id="file" name="file" /></label><br/>
+      <label>Strategy name: <input type="text" id="name" name="name" value="sample-strat" /></label><br/>
+      <label>Cash: <input type="number" id="cash" name="cash" value="100000" /></label><br/>
+      <button type="submit">Upload & Run</button>
+    </form>
+    <div id="status"></div>
+    <script>
+    document.getElementById('uploadForm').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const fileInput = document.getElementById('file');
+        if(!fileInput.files.length){ alert('Pick a file (any .py or .txt)'); return; }
+        const form = new FormData();
+        form.append('file', fileInput.files[0]);
+        form.append('name', document.getElementById('name').value);
+        form.append('cash', document.getElementById('cash').value);
+        const res = await fetch('http://localhost:8001/upload', { method:'POST', body: form });
+        const data = await res.json();
+        document.getElementById('status').innerText = 'Accepted. Strategy ID: ' + data.strategy_id;
+        // poll for status
+        const sid = data.strategy_id;
+        const iv = setInterval(async ()=>{
+            const s = await (await fetch('http://localhost:8001/status/' + sid)).json();
+            document.getElementById('status').innerText = JSON.stringify(s);
+            if(s.done){
+                clearInterval(iv);
+                const a = document.createElement('a');
+                a.href = 'http://localhost:8001/download/' + sid;
+                a.innerText = 'Download report';
+                document.getElementById('status').appendChild(document.createElement('br'));
+                document.getElementById('status').appendChild(a);
+            }
+        }, 2000);
+    });
+    </script>
+  </body>
+</html>
