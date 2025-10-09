@@ -1,0 +1,32 @@
+[
+  {
+    "timestamp": "2025-09-01T09:16:00",
+    "action": "buy",
+    "price": 101.0,
+    "qty": 990
+  },
+  {
+    "timestamp": "2025-09-01T09:17:00",
+    "action": "sell",
+    "price": 100.5,
+    "qty": 990
+  },
+  {
+    "timestamp": "2025-09-01T09:18:00",
+    "action": "buy",
+    "price": 102.0,
+    "qty": 975
+  },
+  {
+    "timestamp": "2025-09-01T09:19:00",
+    "action": "sell",
+    "price": 101.5,
+    "qty": 975
+  },
+  {
+    "timestamp": "2025-09-01T09:20:00",
+    "action": "buy",
+    "price": 103.0,
+    "qty": 961
+  }
+]
