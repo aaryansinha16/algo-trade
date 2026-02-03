@@ -1,0 +1,128 @@
+[
+  {
+    "timestamp": "2024-11-26T09:15:00",
+    "action": "buy",
+    "price": 24194.5,
+    "qty": 144
+  },
+  {
+    "timestamp": "2024-12-17T09:15:00",
+    "action": "sell",
+    "price": 24336.0,
+    "qty": 144
+  },
+  {
+    "timestamp": "2025-01-02T09:15:00",
+    "action": "buy",
+    "price": 24188.65,
+    "qty": 145
+  },
+  {
+    "timestamp": "2025-01-09T09:15:00",
+    "action": "sell",
+    "price": 23526.5,
+    "qty": 145
+  },
+  {
+    "timestamp": "2025-02-01T09:15:00",
+    "action": "buy",
+    "price": 23482.15,
+    "qty": 145
+  },
+  {
+    "timestamp": "2025-02-11T09:15:00",
+    "action": "sell",
+    "price": 23071.8,
+    "qty": 145
+  },
+  {
+    "timestamp": "2025-03-10T09:15:00",
+    "action": "buy",
+    "price": 22460.3,
+    "qty": 149
+  },
+  {
+    "timestamp": "2025-04-03T09:15:00",
+    "action": "sell",
+    "price": 23250.1,
+    "qty": 149
+  },
+  {
+    "timestamp": "2025-04-17T09:15:00",
+    "action": "buy",
+    "price": 23851.65,
+    "qty": 146
+  },
+  {
+    "timestamp": "2025-05-23T09:15:00",
+    "action": "sell",
+    "price": 24853.15,
+    "qty": 146
+  },
+  {
+    "timestamp": "2025-05-29T09:15:00",
+    "action": "buy",
+    "price": 24833.6,
+    "qty": 146
+  },
+  {
+    "timestamp": "2025-06-02T09:15:00",
+    "action": "sell",
+    "price": 24716.6,
+    "qty": 146
+  },
+  {
+    "timestamp": "2025-06-09T09:15:00",
+    "action": "buy",
+    "price": 25103.2,
+    "qty": 143
+  },
+  {
+    "timestamp": "2025-06-17T09:15:00",
+    "action": "sell",
+    "price": 24853.4,
+    "qty": 143
+  },
+  {
+    "timestamp": "2025-06-24T09:15:00",
+    "action": "buy",
+    "price": 25044.35,
+    "qty": 142
+  },
+  {
+    "timestamp": "2025-07-08T09:15:00",
+    "action": "sell",
+    "price": 25522.5,
+    "qty": 142
+  },
+  {
+    "timestamp": "2025-08-18T09:15:00",
+    "action": "buy",
+    "price": 24876.95,
+    "qty": 146
+  },
+  {
+    "timestamp": "2025-08-28T09:15:00",
+    "action": "sell",
+    "price": 24500.9,
+    "qty": 146
+  },
+  {
+    "timestamp": "2025-09-08T09:15:00",
+    "action": "buy",
+    "price": 24773.15,
+    "qty": 144
+  },
+  {
+    "timestamp": "2025-09-25T09:15:00",
+    "action": "sell",
+    "price": 24890.85,
+    "qty": 144
+  },
+  {
+    "timestamp": "2025-10-07T09:15:00",
+    "action": "buy",
+    "price": 25108.3,
+    "qty": 143
+  }
+]

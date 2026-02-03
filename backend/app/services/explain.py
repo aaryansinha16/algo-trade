@@ -1,6 +1,11 @@
 import json, os, textwrap
 from reportlab.lib.pagesizes import letter
-from reportlab.pdfgen import canvas
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
+from reportlab.pdfgen import canvas as pdfcanvas
 
 # Provider config via env vars
 # MODEL_PROVIDER: 'openai' (default), 'hf' (huggingface inference API)
@@ -8,7 +13,7 @@ from reportlab.pdfgen import canvas
 # OPENAI_API_KEY or HF_API_KEY: credentials
 
 MODEL_PROVIDER = os.environ.get('MODEL_PROVIDER', 'openai')
-MODEL_NAME = os.environ.get('MODEL_NAME', 'gpt-3.5-turbo')
+MODEL_NAME = os.environ.get('MODEL_NAME', 'gpt-4o-mini')  # Changed to gpt-4o-mini for better availability
 OPENAI_KEY = os.environ.get('OPENAI_API_KEY')
 HF_API_KEY = os.environ.get('HF_API_KEY')
 
@@ -33,14 +38,14 @@ def _query_chroma_for_strategy(strategy_filename, strategy_content=None, top_k=3
 
 def _call_openai_chat(system_prompt, user_prompt, model='gpt-3.5-turbo'):
     try:
-        import openai
-        openai.api_key = OPENAI_KEY
+        from openai import OpenAI
+        client = OpenAI(api_key=OPENAI_KEY)
         messages = [
             {"role":"system","content": system_prompt},
             {"role":"user","content": user_prompt}
         ]
-        resp = openai.ChatCompletion.create(model=model, messages=messages, max_tokens=800)
-        text = resp['choices'][0]['message']['content'].strip()
+        resp = client.chat.completions.create(model=model, messages=messages, max_tokens=800)
+        text = resp.choices[0].message.content.strip()
         return text
     except Exception as e:
         print('OpenAI call failed:', e)
@@ -125,16 +130,176 @@ def generate_report(strategy_path, metrics_json_path, out_pdf_path):
     else:
         final_text = ai_text
 
-    # generate pdf
-    c = canvas.Canvas(out_pdf_path, pagesize=letter)
-    width, height = letter
-    x, y = 40, height - 40
-    for line in final_text.split('\n'):
-        c.drawString(x, y, line)
-        y -= 14
-        if y < 60:
-            c.showPage()
-            x, y = 40, height - 40
-    c.showPage()
-    c.save()
+    # Generate professional PDF with proper formatting
+    _generate_professional_pdf(out_pdf_path, strategy_path, metrics, final_text)
+
+def _generate_professional_pdf(out_pdf_path, strategy_path, metrics, ai_text):
+    """Generate a professional, well-formatted PDF report"""
+    doc = SimpleDocTemplate(out_pdf_path, pagesize=letter,
+                           rightMargin=72, leftMargin=72,
+                           topMargin=72, bottomMargin=18)
+    
+    # Container for the 'Flowable' objects
+    elements = []
+    
+    # Define styles
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(name='CustomTitle', 
+                             parent=styles['Heading1'],
+                             fontSize=24,
+                             textColor=colors.HexColor('#1e40af'),
+                             spaceAfter=30,
+                             alignment=TA_CENTER,
+                             fontName='Helvetica-Bold'))
+    
+    styles.add(ParagraphStyle(name='SectionHeader',
+                             parent=styles['Heading2'],
+                             fontSize=16,
+                             textColor=colors.HexColor('#1e40af'),
+                             spaceAfter=12,
+                             spaceBefore=12,
+                             fontName='Helvetica-Bold'))
+    
+    styles.add(ParagraphStyle(name='CustomBody',
+                             parent=styles['BodyText'],
+                             fontSize=11,
+                             alignment=TA_JUSTIFY,
+                             spaceAfter=12))
+    
+    # Title
+    title = Paragraph("Algorithmic Trading Strategy<br/>Compliance & Explainability Report", styles['CustomTitle'])
+    elements.append(title)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # Strategy Information Box
+    strategy_info = [
+        ['Strategy File:', os.path.basename(strategy_path)],
+        ['Report Generated:', __import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M:%S')],
+        ['Compliance Status:', 'REVIEWED']
+    ]
+    
+    t = Table(strategy_info, colWidths=[2*inch, 4*inch])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e0e7ff')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#cbd5e1'))
+    ]))
+    elements.append(t)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # Performance Metrics Section
+    elements.append(Paragraph("Performance Metrics", styles['SectionHeader']))
+    
+    profit_loss = metrics.get('final_equity', 0) - metrics.get('start_cash', 0)
+    profit_loss_pct = (profit_loss / metrics.get('start_cash', 1)) * 100 if metrics.get('start_cash') else 0
+    
+    metrics_data = [
+        ['Metric', 'Value'],
+        ['Starting Capital', f"₹{metrics.get('start_cash', 0):,.2f}"],
+        ['Final Equity', f"₹{metrics.get('final_equity', 0):,.2f}"],
+        ['Profit/Loss', f"₹{profit_loss:,.2f} ({profit_loss_pct:.2f}%)"],
+    ]
+    
+    t = Table(metrics_data, colWidths=[3*inch, 3*inch])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e40af')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 12),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 10),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8fafc')])
+    ]))
+    elements.append(t)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # AI-Generated Explainability Section
+    elements.append(Paragraph("Strategy Analysis & Explainability", styles['SectionHeader']))
+    
+    # Parse and format the AI text into sections
+    sections = _parse_ai_text(ai_text)
+    
+    for section_title, section_content in sections.items():
+        if section_content.strip():
+            elements.append(Paragraph(f"<b>{section_title}</b>", styles['CustomBody']))
+            
+            # Split content into bullet points if it contains list markers
+            content_lines = []
+            if '- ' in section_content or '• ' in section_content or section_content.count('.') > 2:
+                # Split by common list patterns
+                lines = section_content.replace('- ', '\n- ').replace('• ', '\n• ').split('\n')
+                for line in lines:
+                    line = line.strip()
+                    if line:
+                        # Wrap each line individually
+                        if line.startswith('-') or line.startswith('•'):
+                            content_lines.append(f"&nbsp;&nbsp;&nbsp;{line}")
+                        else:
+                            # Check if it's a numbered point
+                            if len(line) > 2 and line[0].isdigit() and line[1] in '.):':
+                                content_lines.append(f"&nbsp;&nbsp;&nbsp;{line}")
+                            else:
+                                content_lines.append(line)
+                
+                # Join with line breaks
+                formatted_content = '<br/><br/>'.join(content_lines)
+            else:
+                # Regular paragraph - just wrap long lines
+                formatted_content = '<br/>'.join(textwrap.wrap(section_content, width=90))
+            
+            elements.append(Paragraph(formatted_content, styles['CustomBody']))
+            elements.append(Spacer(1, 0.15*inch))
+    
+    # Disclaimer
+    elements.append(Spacer(1, 0.3*inch))
+    elements.append(Paragraph("Compliance Disclaimer", styles['SectionHeader']))
+    disclaimer_text = """
+    This report is generated for compliance and audit purposes only. It does not constitute 
+    investment advice, financial advice, trading advice, or any other sort of advice. 
+    Past performance is not indicative of future results. All trading strategies carry risk, 
+    and you should conduct your own research before making any investment decisions.
+    """
+    elements.append(Paragraph(disclaimer_text, styles['CustomBody']))
+    
+    # Build PDF
+    doc.build(elements)
+
+def _parse_ai_text(ai_text):
+    """Parse AI-generated text into structured sections"""
+    sections = {}
+    current_section = "Overview"
+    current_content = []
+    
+    lines = ai_text.split('\n')
+    
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+            
+        # Check if line is a section header (contains ** or starts with ###)
+        if '**' in line or line.startswith('###') or line.startswith('#'):
+            # Save previous section
+            if current_content:
+                sections[current_section] = ' '.join(current_content)
+            
+            # Start new section
+            current_section = line.replace('**', '').replace('###', '').replace('#', '').strip(':').strip()
+            current_content = []
+        else:
+            current_content.append(line)
+    
+    # Save last section
+    if current_content:
+        sections[current_section] = ' '.join(current_content)
+    
+    return sections
 

@@ -5,7 +5,7 @@ langchain
 numpy
 openai
 pandas
-pydantic
+pydantic[email]
 python-dotenv
 python-multipart
 reportlab
@@ -13,3 +13,7 @@ requests
 sentence-transformers
 transformers
 uvicorn[standard]
+python-jose[cryptography]
+passlib[bcrypt]
+email-validator
+bcrypt==4.0.1
